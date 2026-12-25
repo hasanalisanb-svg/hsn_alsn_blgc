@@ -6,7 +6,6 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Hasan Alişan Bilgiç</title>
 
-  <!-- Sosyal paylaşım önizlemesi (Open Graph) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hasan Alişan Bilgiç">
   <meta property="og:description" content="Düşünce yazıları.">
@@ -14,7 +13,6 @@
   <meta property="og:url" content="https://hasanalisanb-svg.github.io/hsn_alsn_blgc/">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Sekme ikonu (favicon) -->
   <link rel="icon" type="image/jpeg" href="avatar.jpg">
   <link rel="apple-touch-icon" href="avatar.jpg">
 
@@ -31,48 +29,25 @@
     h1 { margin: 14px 0 4px; font-size: 26px; font-weight: 700; }
     .handle { margin: 0; color: var(--muted); font-size: 15px; }
     .bio {
-      margin: 12px auto 0;
-      max-width: 500px;
-      color: var(--text);
-      font-size: 14.5px;
-      background: rgba(233, 222, 199, 0.65);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 14px;
+      margin: 12px auto 0; max-width: 500px; color: var(--text); font-size: 14.5px;
+      background: rgba(233, 222, 199, 0.65); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px;
     }
     .links { margin-top: 12px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .links a { color: var(--muted); font-size: 13.5px; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
     .links a:hover { color: var(--text); }
     .copyright {
-      background: transparent;
-      border-top: 1px solid var(--line);
-      padding: 14px 4px 0;
-      border-radius: 0;
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: var(--muted);
-      margin: 28px auto 0;
-      max-width: 520px;
-      text-align: center;
+      background: transparent; border-top: 1px solid var(--line); padding: 14px 4px 0;
+      border-radius: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted);
+      margin: 28px auto 0; max-width: 520px; text-align: center;
     }
     hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
     .section-title { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 14px; text-transform: uppercase; }
     .search-input {
-      width: 100%;
-      padding: 9px 12px;
-      margin-bottom: 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: rgba(233, 222, 199, 0.35);
-      color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
+      width: 100%; padding: 9px 12px; margin-bottom: 12px; border: 1px solid var(--line);
+      border-radius: 10px; background: rgba(233, 222, 199, 0.35); color: var(--text);
+      font-size: 14px; font-family: inherit; outline: none;
     }
-    .search-input:focus {
-      border-color: var(--muted);
-      background: rgba(233, 222, 199, 0.55);
-    }
+    .search-input:focus { border-color: var(--muted); background: rgba(233, 222, 199, 0.55); }
     .search-input::placeholder { color: var(--muted); }
     .tags-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tag-btn { border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 999px; font-size: 12.5px; cursor: pointer; }
@@ -88,35 +63,14 @@
     .copy-btn:hover { filter: brightness(0.97); }
     .article-body {
       font-family: "Times New Roman", Times, Georgia, serif;
-      font-size: 12pt;
-      line-height: 1.75;
-      text-align: justify;
-      hyphens: auto;
+      font-size: 12pt; line-height: 1.75; white-space: pre-line;
+      text-align: justify; hyphens: auto;
     }
-    .article-body p { margin: 0 0 14px; }
-    .quote-block {
-      margin: 18px 0;
-      padding: 12px 16px;
-      background: rgba(233, 222, 199, 0.52);
-      border-left: 3px solid var(--muted);
-      border-radius: 0 8px 8px 0;
-      text-align: left;
-      hyphens: none;
-    }
-    .quote-text { font-style: italic; margin: 0; }
-    .quote-source { margin-top: 6px; font-size: 11pt; color: var(--muted); font-style: normal; }
     .source-box {
-      margin-top: 20px;
-      padding: 14px 16px;
-      background: rgba(233, 222, 199, 0.45);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-family: "Times New Roman", Times, Georgia, serif;
-      font-size: 11.5pt;
-      line-height: 1.65;
-      color: var(--muted);
-      white-space: pre-line;
-      text-align: left;
+      margin-top: 20px; padding: 14px 16px;
+      background: rgba(233, 222, 199, 0.48); border: 1px solid var(--line); border-radius: 10px;
+      font-family: "Times New Roman", Times, Georgia, serif; font-size: 11.5pt; line-height: 1.65;
+      color: var(--muted); white-space: pre-line; text-align: left;
     }
     .comments-empty { color: var(--muted); font-size: 15px; margin: 0; }
     .hidden { display: none; }
@@ -187,30 +141,6 @@
       return parts.join(' · ');
     }
 
-    function escapeHtml(str) {
-      return (str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderArticleHtml(rawContent) {
-      const blocks = (rawContent || '').replace(/\r\n/g, '\n').split(/\n{2,}/);
-      return blocks.map(block => {
-        const trimmed = block.trim();
-        if (!trimmed) return '';
-        if (trimmed.startsWith('>')) {
-          const inner = trimmed.replace(/^>\s?/, '').replace(/\n>\s?/g, ' ');
-          const parts = inner.split(/\s+—\s+/);
-          const quote = escapeHtml(parts[0]);
-          const cite = parts.length > 1 ? `<div class="quote-source">— ${escapeHtml(parts.slice(1).join(' — '))}</div>` : '';
-          return `<blockquote class="quote-block"><p class="quote-text">${quote}</p>${cite}</blockquote>`;
-        }
-        return `<p>${escapeHtml(trimmed).replace(/\n/g, '<br>')}</p>`;
-      }).join('');
-    }
-
     function showPost(id) {
       const published = (siteData.posts || []).filter(x => !x.draft);
       const p = published.find(x => x.id === id);
@@ -219,7 +149,7 @@
       document.title = `${p.title} · ${siteData.profile?.name || 'Hasan Alişan Bilgiç'}`;
       document.getElementById('post-title').textContent = p.title;
       document.getElementById('post-meta').textContent = formatMeta(p);
-      document.getElementById('post-content').innerHTML = renderArticleHtml(p.content);
+      document.getElementById('post-content').textContent = p.content;
 
       const sourceText = (p.source || p.sources || '').trim();
       const sourceSection = document.getElementById('source-section');

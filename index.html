@@ -4,140 +4,117 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <title>Hasan Âlişan Bilgiç</title>
+  <title>Hasan Alişan Bilgiç</title>
   <style>
     :root {
-      --bg: #f3ead8;
-      --card: #f8f2e4;
-      --box: #e9dec7;
-      --line: #d4c5a9;
-      --text: #2e2922;
-      --muted: #6e6353;
+      --bg: #f3ead8; --card: #f8f2e4; --box: #e9dec7;
+      --line: #d4c5a9; --text: #2e2922; --muted: #6e6353;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-    }
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 36px 28px;
-    }
-    .profile {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .avatar {
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--line);
-      background: var(--box);
-    }
-    h1 {
-      margin: 14px 0 4px;
-      font-size: 26px;
-      font-weight: 700;
-    }
-    .handle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 15px;
-    }
-    .copyright {
-      background: var(--box);
-      padding: 14px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      color: var(--text);
-      margin: 24px 0;
-      text-align: left;
-    }
-    hr {
-      border: 0;
-      border-top: 1px solid var(--line);
-      margin: 24px 0;
-    }
-    .section-title {
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      font-weight: 700;
-      margin: 0 0 14px;
-      text-transform: uppercase;
-    }
-    .post-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 12px 0;
-      text-decoration: none;
-      color: inherit;
-      border-bottom: 1px solid transparent;
-    }
-    .post-item:hover .post-title {
-      text-decoration: underline;
-    }
-    .post-title {
-      font-size: 17px;
-      font-weight: 600;
-      margin: 0 0 4px;
-    }
-    .post-date {
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .pin {
-      color: var(--muted);
-      font-size: 15px;
-      margin-left: 12px;
-    }
+    body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+    .container { max-width: 680px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 36px 28px; }
+    .profile { text-align: center; margin-bottom: 24px; }
+    .avatar { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); background: var(--box); }
+    h1 { margin: 14px 0 4px; font-size: 26px; font-weight: 700; }
+    .handle { margin: 0; color: var(--muted); font-size: 15px; }
+    .copyright { background: var(--box); padding: 14px 18px; border-radius: 10px; font-size: 14px; margin: 24px 0; text-align: left; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+    .section-title { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 14px; text-transform: uppercase; }
+    .post-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; text-decoration: none; color: inherit; cursor: pointer; }
+    .post-item:hover .post-title { text-decoration: underline; }
+    .post-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+    .post-date { font-size: 13px; color: var(--muted); }
+    .pin { color: var(--muted); font-size: 15px; margin-left: 12px; }
+    .back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 18px; cursor: pointer; }
+    .article-body { font-family: "Times New Roman", Times, Georgia, serif; font-size: 20px; line-height: 1.75; white-space: pre-line; }
+    .comments-empty { color: var(--muted); font-size: 15px; margin: 0; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <main class="container">
-    <header class="profile">
-      <img class="avatar" src="avatar.jpg" alt="Hasan Âlişan Bilgiç">
-      <h1>Hasan Âlişan Bilgiç</h1>
-      <p class="handle">@hsn_alsn_blgc</p>
-      <div class="copyright">
-        Bu site, Hasan Âlişan Bilgiç'e ait kişisel blog hesabıdır. Yayımlanan yazıların tüm telif hakları şahsıma aittir. İzinsiz kopyalanamaz ve yayımlanamaz.
-      </div>
-    </header>
+    <!-- Ana Liste Görünümü -->
+    <div id="home-view">
+      <header class="profile">
+        <img id="avatar" class="avatar" src="avatar.jpg" alt="Profil">
+        <h1 id="name">Hasan Alişan Bilgiç</h1>
+        <p id="handle" class="handle">@hsn_alsn_blgc</p>
+        <div id="copyright" class="copyright"></div>
+      </header>
+      <hr>
+      <section>
+        <h2 class="section-title">Sabitlenen Yazılar</h2>
+        <div id="pinned-list"></div>
+      </section>
+      <hr>
+      <section>
+        <h2 class="section-title">Bütün Yazılar</h2>
+        <div id="all-list"></div>
+      </section>
+    </div>
 
-    <hr>
-
-    <section>
-      <h2 class="section-title">Sabitlenen Yazılar</h2>
-      <a class="post-item" href="yazi-1.html">
-        <div>
-          <p class="post-title">Bir Şehrin Hatırasında</p>
-          <span class="post-date">24 Aralık 2026</span>
-        </div>
-        <span class="pin" aria-label="Sabitlendi">📌</span>
-      </a>
-    </section>
-
-    <hr>
-
-    <section>
-      <h2 class="section-title">Bütün Yazılar</h2>
-      <a class="post-item" href="yazi-1.html">
-        <div>
-          <p class="post-title">Bir Şehrin Hatırasında</p>
-          <span class="post-date">24 Aralık 2026</span>
-        </div>
-      </a>
-    </section>
+    <!-- Yazı Okuma Görünümü -->
+    <div id="post-view" class="hidden">
+      <a class="back" onclick="showHome()">← Tüm Yazılar</a>
+      <h1 id="post-title" style="margin:0 0 6px; font-size:28px;"></h1>
+      <div id="post-date" class="post-date"></div>
+      <hr>
+      <article id="post-content" class="article-body"></article>
+      <hr>
+      <section>
+        <h2 class="section-title">Yorumlar</h2>
+        <p class="comments-empty">Henüz yorum yapılmamış.</p>
+      </section>
+    </div>
   </main>
+
+  <script>
+    let siteData = null;
+
+    function showPost(id) {
+      const p = siteData.posts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('post-title').textContent = p.title;
+      document.getElementById('post-date').textContent = p.date;
+      document.getElementById('post-content').textContent = p.content;
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('post-view').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      history.replaceState(null, '', '#yazi=' + id);
+    }
+
+    function showHome() {
+      document.getElementById('post-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      history.replaceState(null, '', location.pathname);
+    }
+
+    fetch('site.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        siteData = data;
+        document.title = data.profile.name;
+        document.getElementById('name').textContent = data.profile.name;
+        document.getElementById('handle').textContent = data.profile.handle;
+        document.getElementById('avatar').src = data.profile.avatar;
+        document.getElementById('copyright').textContent = data.profile.copyright;
+
+        const renderItem = (p, showPin) => `
+          <div class="post-item" onclick="showPost('${p.id}')">
+            <div>
+              <p class="post-title">${p.title}</p>
+              <span class="post-date">${p.date}</span>
+            </div>
+            ${showPin ? '<span class="pin">📌</span>' : ''}
+          </div>`;
+
+        document.getElementById('pinned-list').innerHTML = data.posts.filter(p => p.pinned).map(p => renderItem(p, true)).join('') || '<p class="comments-empty">Sabitlenmiş yazı yok.</p>';
+        document.getElementById('all-list').innerHTML = data.posts.map(p => renderItem(p, false)).join('') || '<p class="comments-empty">Henüz yazı yok.</p>';
+
+        if (location.hash.startsWith('#yazi=')) {
+          showPost(location.hash.replace('#yazi=', ''));
+        }
+      });
+  </script>
 </body>
 </html>

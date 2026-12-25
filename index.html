@@ -33,7 +33,6 @@
 </head>
 <body>
   <main class="container">
-    <!-- Ana Liste Görünümü -->
     <div id="home-view">
       <header class="profile">
         <img id="avatar" class="avatar" src="avatar.jpg" alt="Profil">
@@ -53,7 +52,6 @@
       </section>
     </div>
 
-    <!-- Yazı Okuma Görünümü -->
     <div id="post-view" class="hidden">
       <a class="back" onclick="showHome()">← Tüm Yazılar</a>
       <h1 id="post-title" style="margin:0 0 6px; font-size:28px;"></h1>
@@ -93,11 +91,11 @@
       .then(r => r.json())
       .then(data => {
         siteData = data;
-        document.title = data.profile.name;
-        document.getElementById('name').textContent = data.profile.name;
-        document.getElementById('handle').textContent = data.profile.handle;
-        document.getElementById('avatar').src = data.profile.avatar;
-        document.getElementById('copyright').textContent = data.profile.copyright;
+        document.title = data.profile.name || 'Hasan Alişan Bilgiç';
+        document.getElementById('name').textContent = data.profile.name || 'Hasan Alişan Bilgiç';
+        document.getElementById('handle').textContent = data.profile.handle || '@hsn_alsn_blgc';
+        document.getElementById('avatar').src = (data.profile.avatar || 'avatar.jpg') + '?t=' + Date.now();
+        document.getElementById('copyright').textContent = data.profile.copyright || '';
 
         const renderItem = (p, showPin) => `
           <div class="post-item" onclick="showPost('${p.id}')">

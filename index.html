@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Hasan Âlişan Bilgiç</title>
+  <style>
+    :root {
+      --bg: #f3ead8;
+      --card: #f8f2e4;
+      --box: #e9dec7;
+      --line: #d4c5a9;
+      --text: #2e2922;
+      --muted: #6e6353;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 36px 28px;
+    }
+    .profile {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--line);
+      background: var(--box);
+    }
+    h1 {
+      margin: 14px 0 4px;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .handle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .copyright {
+      background: var(--box);
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      margin: 24px 0;
+      text-align: left;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 24px 0;
+    }
+    .section-title {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 14px;
+      text-transform: uppercase;
+    }
+    .post-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 0;
+      text-decoration: none;
+      color: inherit;
+      border-bottom: 1px solid transparent;
+    }
+    .post-item:hover .post-title {
+      text-decoration: underline;
+    }
+    .post-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .post-date {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pin {
+      color: var(--muted);
+      font-size: 15px;
+      margin-left: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="profile">
+      <img class="avatar" src="avatar.jpg" alt="Hasan Âlişan Bilgiç">
+      <h1>Hasan Âlişan Bilgiç</h1>
+      <p class="handle">@hsn_alsn_blgc</p>
+      <div class="copyright">
+        Bu site, Hasan Âlişan Bilgiç'e ait kişisel blog hesabıdır. Yayımlanan yazıların tüm telif hakları şahsıma aittir. İzinsiz kopyalanamaz ve yayımlanamaz.
+      </div>
+    </header>
+
+    <hr>
+
+    <section>
+      <h2 class="section-title">Sabitlenen Yazılar</h2>
+      <a class="post-item" href="yazi-1.html">
+        <div>
+          <p class="post-title">Bir Şehrin Hatırasında</p>
+          <span class="post-date">24 Aralık 2026</span>
+        </div>
+        <span class="pin" aria-label="Sabitlendi">📌</span>
+      </a>
+    </section>
+
+    <hr>
+
+    <section>
+      <h2 class="section-title">Bütün Yazılar</h2>
+      <a class="post-item" href="yazi-1.html">
+        <div>
+          <p class="post-title">Bir Şehrin Hatırasında</p>
+          <span class="post-date">24 Aralık 2026</span>
+        </div>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

@@ -34,7 +34,18 @@
     .links { margin-top: 10px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
     .links a { color: var(--muted); font-size: 13.5px; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
     .links a:hover { color: var(--text); }
-    .copyright { background: var(--box); padding: 14px 18px; border-radius: 10px; font-size: 14px; margin: 24px 0; text-align: left; }
+    .copyright {
+      background: transparent;
+      border-top: 1px solid var(--line);
+      padding: 14px 4px 0;
+      border-radius: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 28px auto 0;
+      max-width: 520px;
+      text-align: center;
+    }
     hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
     .section-title { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 14px; text-transform: uppercase; }
     .tags-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -63,7 +74,6 @@
         <p id="handle" class="handle">@hsn_alsn_blgc</p>
         <p id="bio" class="bio"></p>
         <div id="profile-links" class="links"></div>
-        <div id="copyright" class="copyright"></div>
       </header>
       <hr>
       <section>
@@ -76,6 +86,7 @@
         <div id="tags-bar" class="tags-bar"></div>
         <div id="all-list"></div>
       </section>
+      <footer id="copyright" class="copyright"></footer>
     </div>
 
     <div id="post-view" class="hidden">
@@ -216,7 +227,10 @@
 
         const avatarUrl = (p.avatar || 'avatar.jpg') + '?t=' + Date.now();
         document.getElementById('avatar').src = avatarUrl;
-        document.getElementById('copyright').textContent = p.copyright || '';
+
+        const copyEl = document.getElementById('copyright');
+        copyEl.textContent = p.copyright || '';
+        copyEl.classList.toggle('hidden', !(p.copyright || '').trim());
 
         const descMeta = document.querySelector('meta[property="og:description"]');
         if (descMeta && p.bio) descMeta.setAttribute('content', p.bio);

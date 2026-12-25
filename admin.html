@@ -19,11 +19,15 @@
     .card p { margin: 0; color: #666; font-size: 12.5px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
     input[type="text"], input[type="password"], input[type="file"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; }
-    textarea.body-edit { font-family: "Times New Roman", Times, serif; font-size: 17px; min-height: 220px; line-height: 1.6; }
+    textarea.body-edit { font-family: "Times New Roman", Times, serif; font-size: 12pt; min-height: 220px; line-height: 1.75; }
+    .checks { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; cursor: pointer; }
     button { background: #1c1c1c; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
     button.sec { background: #ececec; color: #1c1c1c; }
     button.danger { background: #cf222e; }
     .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; gap: 10px; }
+    .meta-pill { font-size: 12px; background: #f1f1f1; color: #444; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+    .draft-pill { background: #fff4cc; color: #7a5200; }
     .msg { margin-top: 14px; font-size: 13.5px; color: #1a7f37; font-weight: 600; white-space: pre-line; }
     .panel { border-top: 1px solid #eee; padding-top: 16px; }
     .hidden { display: none; }
@@ -40,9 +44,9 @@
 
     <div class="grid">
       <div class="card active" id="card-new" onclick="openTab('new')"><h3>➕ Yeni yazı</h3><p>Yazı oluştur ve yayımla.</p></div>
-      <div class="card" id="card-edit" onclick="openTab('edit')"><h3>✏️ Düzenle / Sabitle</h3><p>Eski yazıları değiştir veya üste taşı.</p></div>
+      <div class="card" id="card-edit" onclick="openTab('edit')"><h3>✏️ Düzenle / Sabitle</h3><p>Taslak, etiket ve sabitleme.</p></div>
       <div class="card" id="card-profile" onclick="openTab('profile')"><h3>👤 Profil ayarları</h3><p>Fotoğraf, isim ve telif yazısı.</p></div>
-      <div class="card" id="card-info" onclick="openTab('info')"><h3>💬 Yorum & İstatistik</h3><p>Yönetim bağlantıları.</p></div>
+      <div class="card" id="card-info" onclick="openTab('info')"><h3>💬 Yedek & İstatistik</h3><p>JSON yedeği ve notlar.</p></div>
     </div>
 
     <!-- Token Girişi -->
@@ -59,8 +63,13 @@
       <input id="p-title" type="text" placeholder="Örn: Belde-i İslâm Edirne">
       <label>Tarih</label>
       <input id="p-date" type="text" placeholder="Örn: 25 Aralık 2026">
-      <label><input id="p-pinned" type="checkbox"> Başa sabitle (Sabitlenen Yazılar'da görünsün)</label>
-      <label>Yazı Metni (Times New Roman)</label>
+      <label>Etiket / Tür</label>
+      <input id="p-tag" type="text" placeholder="Örn: Şehir Notları, Deneme, Şiir">
+      <div class="checks">
+        <label><input id="p-pinned" type="checkbox"> Başa sabitle</label>
+        <label><input id="p-draft" type="checkbox"> Taslak olarak kaydet (ziyaretçide görünmez)</label>
+      </div>
+      <label>Yazı Metni (Times New Roman · 12 pt)</label>
       <textarea id="p-content" class="body-edit" placeholder="Yazını buraya yaz..."></textarea>
       <button onclick="savePost()">Kaydet ve Yayımla</button>
       <button class="sec" onclick="resetForm()">Temizle</button>
@@ -68,7 +77,7 @@
 
     <!-- Yazı Listesi Paneli -->
     <section id="tab-edit" class="panel hidden">
-      <h3 style="margin-top:0;">Yazılar</h3>
+      <h3 style="margin-top:0;">Yazılar ve Taslaklar</h3>
       <div id="posts-admin-list"></div>
     </section>
 
@@ -99,13 +108,13 @@
       <button id="save-profile-btn" onclick="saveProfile()">Profili Güncelle</button>
     </section>
 
-    <!-- Yorum & İstatistik Paneli -->
+    <!-- Yedek & İstatistik Paneli -->
     <section id="tab-info" class="panel hidden">
-      <h3 style="margin-top:0;">Yorumlar ve İstatistikler</h3>
+      <h3 style="margin-top:0;">Yedekleme ve Notlar</h3>
       <p style="font-size:14px; color:#555; line-height:1.6;">
-        • <strong>Yorumlar:</strong> Giscus veya Cusdis bağlandığında gelen yorumları kendi panelinden onaylar/silersin.<br>
-        • <strong>Okunma Sayıları:</strong> GoatCounter veya Cloudflare Web Analytics eklediğinde ziyaret sayılarını yalnızca sen kendi panelinden görürsün.
+        Düzenleme yapmadan önce <strong>site.json</strong> yedeğini bilgisayarına indirebilirsin.
       </p>
+      <button class="sec" onclick="downloadBackup()">site.json Yedeğini İndir</button>
     </section>
 
     <div id="status" class="msg"></div>
@@ -132,11 +141,26 @@
       el.style.color = err ? '#cf222e' : '#1a7f37';
     }
 
+    function readingMinutes(text) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+      return Math.max(1, Math.round(words / 200));
+    }
+
     function previewSelectedFile() {
       const file = document.getElementById('pr-file').files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      document.getElementById('pr-preview').src = url;
+      document.getElementById('pr-preview').src = URL.createObjectURL(file);
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `site-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setMsg('site.json yedeği indirildi.');
     }
 
     async function loadData() {
@@ -146,6 +170,7 @@
         fileSha = res.sha || '';
         const decoded = decodeURIComponent(escape(atob((res.content || '').replace(/\n/g, ''))));
         data = JSON.parse(decoded);
+        data.posts = Array.isArray(data.posts) ? data.posts : [];
         document.getElementById('pr-name').value = data.profile.name || 'Hasan Alişan Bilgiç';
         document.getElementById('pr-handle').value = data.profile.handle || '@hsn_alsn_blgc';
         document.getElementById('pr-avatar').value = data.profile.avatar || 'avatar.jpg';
@@ -173,14 +198,12 @@
       canvas.height = maxSize;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
-      return dataUrl.split(',')[1];
+      return canvas.toDataURL('image/jpeg', 0.86).split(',')[1];
     }
 
     async function uploadAvatarAsJpg(file, token) {
       const base64 = await fileToSquareJpegBase64(file, 600);
       const targetName = 'avatar.jpg';
-
       let sha = '';
       const check = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${targetName}?ref=main`, {
         headers: { 'Authorization': 'token ' + token }
@@ -189,7 +212,6 @@
         const existing = await check.json();
         sha = existing.sha || '';
       }
-
       const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${targetName}`, {
         method: 'PUT',
         headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' },
@@ -224,15 +246,12 @@
     async function saveProfile() {
       const token = document.getElementById('gh-token').value.trim();
       if (!token) { setMsg('Lütfen önce GitHub Token anahtarını gir.', true); return; }
-
       const btn = document.getElementById('save-profile-btn');
       btn.disabled = true;
-
       try {
         const fileInput = document.getElementById('pr-file');
         const file = fileInput && fileInput.files && fileInput.files[0];
         let avatarPath = (document.getElementById('pr-avatar').value.trim() || 'avatar.jpg');
-
         if (file) {
           setMsg('Fotoğraf karelenip yükleniyor...');
           avatarPath = await uploadAvatarAsJpg(file, token);
@@ -240,14 +259,12 @@
           fileInput.value = '';
           document.getElementById('pr-preview').src = `${avatarPath}?t=${Date.now()}`;
         }
-
         data.profile = {
           name: document.getElementById('pr-name').value.trim() || 'Hasan Alişan Bilgiç',
           handle: document.getElementById('pr-handle').value.trim() || '@hsn_alsn_blgc',
           avatar: avatarPath,
           copyright: document.getElementById('pr-copy').value.trim()
         };
-
         await commitJson('Profil güncellendi', token);
       } catch (e) {
         setMsg('Hata: ' + e.message, true);
@@ -261,20 +278,25 @@
       if (!token) { setMsg('Lütfen önce GitHub Token anahtarını gir.', true); return; }
       const title = document.getElementById('p-title').value.trim();
       const date = document.getElementById('p-date').value.trim();
+      const tag = document.getElementById('p-tag').value.trim();
       const pinned = document.getElementById('p-pinned').checked;
+      const draft = document.getElementById('p-draft').checked;
       const content = document.getElementById('p-content').value.trim();
       if (!title || !content) { setMsg('Başlık ve yazı metni boş olamaz.', true); return; }
+
       const idx = parseInt(document.getElementById('edit-index').value, 10);
       const id = title.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/g, '-').replace(/^-|-$/g, '') || ('yazi-' + Date.now());
+      const postObj = { id, title, date, tag, pinned, draft, content };
+
       if (idx >= 0) {
-        data.posts[idx] = { ...data.posts[idx], title, date, pinned, content };
+        data.posts[idx] = { ...data.posts[idx], ...postObj };
       } else {
-        data.posts.unshift({ id, title, date, pinned, content });
+        data.posts.unshift(postObj);
       }
       resetForm();
       setMsg('Kaydediliyor...');
       try {
-        await commitJson('Yazı güncellendi: ' + title, token);
+        await commitJson((draft ? 'Taslak kaydedildi: ' : 'Yazı güncellendi: ') + title, token);
       } catch (e) {
         setMsg('Hata: ' + e.message, true);
       }
@@ -285,7 +307,9 @@
       document.getElementById('form-heading').textContent = 'Yeni Yazı';
       document.getElementById('p-title').value = '';
       document.getElementById('p-date').value = '';
+      document.getElementById('p-tag').value = '';
       document.getElementById('p-pinned').checked = false;
+      document.getElementById('p-draft').checked = false;
       document.getElementById('p-content').value = '';
     }
 
@@ -293,9 +317,16 @@
       const el = document.getElementById('posts-admin-list');
       el.innerHTML = data.posts.map((p, i) => `
         <div class="row">
-          <div><strong>${p.title}</strong><br><small style="color:#666">${p.date} ${p.pinned ? '· 📌 Sabitli' : ''}</small></div>
+          <div>
+            <strong>${p.title}</strong>
+            ${p.draft ? '<span class="meta-pill draft-pill">Taslak</span>' : ''}
+            ${p.tag ? `<span class="meta-pill">${p.tag}</span>` : ''}
+            <span class="meta-pill">${readingMinutes(p.content)} dk</span>
+            <br><small style="color:#666">${p.date || ''} ${p.pinned ? '· 📌 Sabitli' : ''}</small>
+          </div>
           <div>
             <button class="sec" style="margin:0; padding:6px 10px;" onclick="editPost(${i})">Düzenle</button>
+            <button class="sec" style="margin:0; padding:6px 10px;" onclick="toggleDraft(${i})">${p.draft ? 'Yayımla' : 'Taslağa Al'}</button>
             <button class="sec" style="margin:0; padding:6px 10px;" onclick="togglePin(${i})">${p.pinned ? 'Kaldır' : 'Sabitle'}</button>
             <button class="danger" style="margin:0; padding:6px 10px;" onclick="deletePost(${i})">Sil</button>
           </div>
@@ -306,11 +337,21 @@
       const p = data.posts[i];
       document.getElementById('edit-index').value = i;
       document.getElementById('form-heading').textContent = 'Yazıyı Düzenle';
-      document.getElementById('p-title').value = p.title;
-      document.getElementById('p-date').value = p.date;
+      document.getElementById('p-title').value = p.title || '';
+      document.getElementById('p-date').value = p.date || '';
+      document.getElementById('p-tag').value = p.tag || '';
       document.getElementById('p-pinned').checked = !!p.pinned;
-      document.getElementById('p-content').value = p.content;
+      document.getElementById('p-draft').checked = !!p.draft;
+      document.getElementById('p-content').value = p.content || '';
       openTab('new');
+    }
+
+    async function toggleDraft(i) {
+      const token = document.getElementById('gh-token').value.trim();
+      if (!token) { setMsg('Lütfen önce GitHub Token anahtarını gir.', true); return; }
+      data.posts[i].draft = !data.posts[i].draft;
+      renderAdminList();
+      await commitJson('Taslak durumu değiştirildi', token);
     }
 
     async function togglePin(i) {

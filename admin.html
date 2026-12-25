@@ -61,8 +61,10 @@
       <input type="hidden" id="edit-index" value="-1">
       <label>Başlık</label>
       <input id="p-title" type="text" placeholder="Örn: Belde-i İslâm Edirne">
+      <label>Kısa Özet (isteğe bağlı — listede başlığın altında küçük ve italik görünür)</label>
+      <input id="p-excerpt" type="text" placeholder="Örn: Şehir hafızası ve mekân üzerine kısa bir deneme.">
       <label>Tarih</label>
-      <input id="p-date" type="text" placeholder="Örn: 25 Aralık 2026">
+      <input id="p-date" type="text" placeholder="Örn: 26 Aralık 2026">
       <label>Etiket / Tür</label>
       <input id="p-tag" type="text" placeholder="Örn: Düşünce, Edebiyat">
       <div class="checks">
@@ -282,6 +284,7 @@
       const token = document.getElementById('gh-token').value.trim();
       if (!token) { setMsg('Lütfen önce GitHub Token anahtarını gir.', true); return; }
       const title = document.getElementById('p-title').value.trim();
+      const excerpt = document.getElementById('p-excerpt').value.trim();
       const date = document.getElementById('p-date').value.trim();
       const tag = document.getElementById('p-tag').value.trim();
       const pinned = document.getElementById('p-pinned').checked;
@@ -292,7 +295,7 @@
 
       const idx = parseInt(document.getElementById('edit-index').value, 10);
       const id = title.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/g, '-').replace(/^-|-$/g, '') || ('yazi-' + Date.now());
-      const postObj = { id, title, date, tag, pinned, draft, content, source };
+      const postObj = { id, title, excerpt, date, tag, pinned, draft, content, source };
 
       if (idx >= 0) {
         data.posts[idx] = { ...data.posts[idx], ...postObj };
@@ -312,6 +315,7 @@
       document.getElementById('edit-index').value = -1;
       document.getElementById('form-heading').textContent = 'Yeni Yazı';
       document.getElementById('p-title').value = '';
+      document.getElementById('p-excerpt').value = '';
       document.getElementById('p-date').value = '';
       document.getElementById('p-tag').value = '';
       document.getElementById('p-pinned').checked = false;
@@ -345,6 +349,7 @@
       document.getElementById('edit-index').value = i;
       document.getElementById('form-heading').textContent = 'Yazıyı Düzenle';
       document.getElementById('p-title').value = p.title || '';
+      document.getElementById('p-excerpt').value = p.excerpt || '';
       document.getElementById('p-date').value = p.date || '';
       document.getElementById('p-tag').value = p.tag || '';
       document.getElementById('p-pinned').checked = !!p.pinned;

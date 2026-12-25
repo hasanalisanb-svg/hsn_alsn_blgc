@@ -20,10 +20,13 @@
     .copyright { background: var(--box); padding: 14px 18px; border-radius: 10px; font-size: 14px; margin: 24px 0; text-align: left; }
     hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
     .section-title { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 14px; text-transform: uppercase; }
+    .tags-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tag-btn { border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 999px; font-size: 12.5px; cursor: pointer; }
+    .tag-btn.active { background: var(--box); color: var(--text); font-weight: 600; }
     .post-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; text-decoration: none; color: inherit; cursor: pointer; }
     .post-item:hover .post-title { text-decoration: underline; }
     .post-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
-    .post-date { font-size: 13px; color: var(--muted); }
+    .post-meta { font-size: 13px; color: var(--muted); }
     .pin { color: var(--muted); font-size: 15px; margin-left: 12px; }
     .back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 18px; cursor: pointer; }
     .article-body { font-family: "Times New Roman", Times, Georgia, serif; font-size: 12pt; line-height: 1.75; white-space: pre-line; }
@@ -48,6 +51,7 @@
       <hr>
       <section>
         <h2 class="section-title">Bütün Yazılar</h2>
+        <div id="tags-bar" class="tags-bar"></div>
         <div id="all-list"></div>
       </section>
     </div>
@@ -55,7 +59,7 @@
     <div id="post-view" class="hidden">
       <a class="back" onclick="showHome()">← Tüm Yazılar</a>
       <h1 id="post-title" style="margin:0 0 6px; font-size:28px;"></h1>
-      <div id="post-date" class="post-date"></div>
+      <div id="post-meta" class="post-meta"></div>
       <hr>
       <article id="post-content" class="article-body"></article>
       <hr>
@@ -68,12 +72,27 @@
 
   <script>
     let siteData = null;
+    let activeTag = 'Tümü';
+
+    function readingMinutes(text) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+      return Math.max(1, Math.round(words / 200));
+    }
+
+    function formatMeta(p) {
+      const parts = [];
+      if (p.date) parts.push(p.date);
+      if (p.tag) parts.push(p.tag);
+      parts.push(`${readingMinutes(p.content)} dk okuma`);
+      return parts.join(' · ');
+    }
 
     function showPost(id) {
-      const p = siteData.posts.find(x => x.id === id);
+      const published = (siteData.posts || []).filter(x => !x.draft);
+      const p = published.find(x => x.id === id);
       if (!p) return;
       document.getElementById('post-title').textContent = p.title;
-      document.getElementById('post-date').textContent = p.date;
+      document.getElementById('post-meta').textContent = formatMeta(p);
       document.getElementById('post-content').textContent = p.content;
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('post-view').classList.remove('hidden');
@@ -87,6 +106,35 @@
       history.replaceState(null, '', location.pathname);
     }
 
+    function renderLists() {
+      const published = (siteData.posts || []).filter(p => !p.draft);
+      const tags = ['Tümü', ...new Set(published.map(p => (p.tag || '').trim()).filter(Boolean))];
+      const tagsBar = document.getElementById('tags-bar');
+      tagsBar.innerHTML = tags.length > 1
+        ? tags.map(t => `<button class="tag-btn ${t === activeTag ? 'active' : ''}" onclick="setTag('${t.replace(/'/g, "\\'")}')">${t}</button>`).join('')
+        : '';
+
+      const renderItem = (p, showPin) => `
+        <div class="post-item" onclick="showPost('${p.id}')">
+          <div>
+            <p class="post-title">${p.title}</p>
+            <span class="post-meta">${formatMeta(p)}</span>
+          </div>
+          ${showPin ? '<span class="pin">📌</span>' : ''}
+        </div>`;
+
+      const pinned = published.filter(p => p.pinned);
+      document.getElementById('pinned-list').innerHTML = pinned.map(p => renderItem(p, true)).join('') || '<p class="comments-empty">Sabitlenmiş yazı yok.</p>';
+
+      const filtered = activeTag === 'Tümü' ? published : published.filter(p => (p.tag || '').trim() === activeTag);
+      document.getElementById('all-list').innerHTML = filtered.map(p => renderItem(p, false)).join('') || '<p class="comments-empty">Bu etikette yazı yok.</p>';
+    }
+
+    function setTag(tag) {
+      activeTag = tag;
+      renderLists();
+    }
+
     fetch('site.json?t=' + Date.now())
       .then(r => r.json())
       .then(data => {
@@ -96,18 +144,7 @@
         document.getElementById('handle').textContent = data.profile.handle || '@hsn_alsn_blgc';
         document.getElementById('avatar').src = (data.profile.avatar || 'avatar.jpg') + '?t=' + Date.now();
         document.getElementById('copyright').textContent = data.profile.copyright || '';
-
-        const renderItem = (p, showPin) => `
-          <div class="post-item" onclick="showPost('${p.id}')">
-            <div>
-              <p class="post-title">${p.title}</p>
-              <span class="post-date">${p.date}</span>
-            </div>
-            ${showPin ? '<span class="pin">📌</span>' : ''}
-          </div>`;
-
-        document.getElementById('pinned-list').innerHTML = data.posts.filter(p => p.pinned).map(p => renderItem(p, true)).join('') || '<p class="comments-empty">Sabitlenmiş yazı yok.</p>';
-        document.getElementById('all-list').innerHTML = data.posts.map(p => renderItem(p, false)).join('') || '<p class="comments-empty">Henüz yazı yok.</p>';
+        renderLists();
 
         if (location.hash.startsWith('#yazi=')) {
           showPost(location.hash.replace('#yazi=', ''));

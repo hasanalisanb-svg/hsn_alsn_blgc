@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Blog Yönetimi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; background: #f6f6f6; color: #1c1c1c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 28px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .badge { background: #e6f7ea; color: #1a7f37; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .card { border: 1px solid #eaeaea; border-radius: 12px; padding: 16px; cursor: pointer; transition: background .15s; }
+    .card:hover { background: #fafafa; }
+    .card h3 { margin: 0 0 4px; font-size: 16px; }
+    .card p { margin: 0; color: #666; font-size: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+    input[type="text"], input[type="password"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; font-family: inherit; }
+    textarea.body-edit { font-family: "Times New Roman", Times, serif; font-size: 17px; min-height: 220px; line-height: 1.6; }
+    button { background: #1c1c1c; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+    button.sec { background: #ececec; color: #1c1c1c; }
+    button.danger { background: #cf222e; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; gap: 10px; }
+    .msg { margin-top: 12px; font-size: 13px; color: #1a7f37; font-weight: 600; }
+    .panel { border-top: 1px solid #eee; padding-top: 16px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <h2 style="margin:0;">Blog Yönetimi</h2>
+      <span class="badge">Yönetici</span>
+    </div>
+
+    <div class="grid">
+      <div class="card" onclick="openTab('new')"><h3>➕ Yeni yazı</h3><p>Yazı oluştur ve yayımla.</p></div>
+      <div class="card" onclick="openTab('edit')"><h3>✏️ Düzenle / Sabitle</h3><p>Eski yazıları değiştir veya üste taşı.</p></div>
+      <div class="card" onclick="openTab('profile')"><h3>👤 Profil ayarları</h3><p>Fotoğraf, isim ve telif yazısı.</p></div>
+      <div class="card" onclick="openTab('info')"><h3>💬 Yorum & İstatistik</h3><p>Yönetim bağlantıları.</p></div>
+    </div>
+
+    <!-- Token Girişi -->
+    <div style="background:#f9f9f9; padding:12px 14px; border-radius:10px; margin-bottom:18px;">
+      <label style="margin:0 0 6px;">GitHub Erişim Anahtarı (Token) — kaydetmek için gerekir</label>
+      <input id="gh-token" type="password" placeholder="ghp_... (tarayıcıda yalnızca bu oturumda tutulur)">
+    </div>
+
+    <!-- Yeni / Düzenle Paneli -->
+    <section id="tab-new" class="panel">
+      <h3 id="form-heading" style="margin-top:0;">Yeni Yazı</h3>
+      <input type="hidden" id="edit-index" value="-1">
+      <label>Başlık</label>
+      <input id="p-title" type="text" placeholder="Örn: Bir Şehrin Hatırasında">
+      <label>Tarih</label>
+      <input id="p-date" type="text" placeholder="Örn: 25 Aralık 2026">
+      <label><input id="p-pinned" type="checkbox"> Başa sabitle (Sabitlenen Yazılar'da görünsün)</label>
+      <label>Yazı Metni (Times New Roman)</label>
+      <textarea id="p-content" class="body-edit" placeholder="Yazını buraya yaz..."></textarea>
+      <button onclick="savePost()">Kaydet ve Yayımla</button>
+      <button class="sec" onclick="resetForm()">Temizle</button>
+    </section>
+
+    <!-- Yazı Listesi Paneli -->
+    <section id="tab-edit" class="panel hidden">
+      <h3 style="margin-top:0;">Yazılar</h3>
+      <div id="posts-admin-list"></div>
+    </section>
+
+    <!-- Profil Paneli -->
+    <section id="tab-profile" class="panel hidden">
+      <h3 style="margin-top:0;">Profil Ayarları</h3>
+      <label>Ad Soyad</label>
+      <input id="pr-name" type="text">
+      <label>Kullanıcı Adı</label>
+      <input id="pr-handle" type="text">
+      <label>Profil Fotoğrafı Dosya Adı veya Linki</label>
+      <input id="pr-avatar" type="text">
+      <label>Telif / Hakkında Metni</label>
+      <textarea id="pr-copy" rows="3"></textarea>
+      <button onclick="saveProfile()">Profili Güncelle</button>
+    </section>
+
+    <!-- Yorum & İstatistik Paneli -->
+    <section id="tab-info" class="panel hidden">
+      <h3 style="margin-top:0;">Yorumlar ve İstatistikler</h3>
+      <p style="font-size:14px; color:#555; line-height:1.6;">
+        • <strong>Yorumlar:</strong> Giscus veya Cusdis bağlandığında gelen yorumları kendi panelinden onaylar/silersin.<br>
+        • <strong>Okunma Sayıları:</strong> GoatCounter veya Cloudflare Web Analytics eklediğinde ziyaret sayılarını yalnızca sen kendi panelinden görürsün.
+      </p>
+    </section>
+
+    <div id="status" class="msg"></div>
+  </main>
+
+  <script>
+    const OWNER = 'hasanalisanb-svg';
+    const REPO = 'hsn_alsn_blgc';
+    const PATH = 'site.json';
+    let data = { profile: {}, posts: [] };
+    let fileSha = '';
+
+    function openTab(name) {
+      ['new', 'edit', 'profile', 'info'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+      if (name === 'edit') renderAdminList();
+    }
+
+    function setMsg(txt, err = false) {
+      const el = document.getElementById('status');
+      el.textContent = txt;
+      el.style.color = err ? '#cf222e' : '#1a7f37';
+    }
+
+    function loadData() {
+      fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`)
+        .then(r => r.json())
+        .then(res => {
+          fileSha = res.sha;
+          const decoded = decodeURIComponent(escape(atob(res.content.replace(/\n/g, ''))));
+          data = JSON.parse(decoded);
+          document.getElementById('pr-name').value = data.profile.name || '';
+          document.getElementById('pr-handle').value = data.profile.handle || '';
+          document.getElementById('pr-avatar').value = data.profile.avatar || '';
+          document.getElementById('pr-copy').value = data.profile.copyright || '';
+        });
+    }
+
+    function commitToGitHub(message) {
+      const token = document.getElementById('gh-token').value.trim();
+      if (!token) { setMsg('Lütfen önce GitHub Token anahtarını gir.', true); return; }
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+      setMsg('Kaydediliyor...');
+      fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
+        method: 'PUT',
+        headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, content, sha: fileSha })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.content && res.content.sha) {
+          fileSha = res.content.sha;
+          setMsg('Kaydedildi! 1 dakika içinde canlı sitede güncellenecek.');
+        } else {
+          setMsg('Hata: ' + (res.message || 'Token yetkisini kontrol et.'), true);
+        }
+      });
+    }
+
+    function savePost() {
+      const title = document.getElementById('p-title').value.trim();
+      const date = document.getElementById('p-date').value.trim();
+      const pinned = document.getElementById('p-pinned').checked;
+      const content = document.getElementById('p-content').value.trim();
+      if (!title || !content) { setMsg('Başlık ve yazı metni boş olamaz.', true); return; }
+      const idx = parseInt(document.getElementById('edit-index').value, 10);
+      const id = title.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/g, '-').replace(/^-|-$/g, '') || ('yazi-' + Date.now());
+      if (idx >= 0) {
+        data.posts[idx] = { ...data.posts[idx], title, date, pinned, content };
+      } else {
+        data.posts.unshift({ id, title, date, pinned, content });
+      }
+      resetForm();
+      commitToGitHub('Yazı güncellendi: ' + title);
+    }
+
+    function resetForm() {
+      document.getElementById('edit-index').value = -1;
+      document.getElementById('form-heading').textContent = 'Yeni Yazı';
+      document.getElementById('p-title').value = '';
+      document.getElementById('p-date').value = '';
+      document.getElementById('p-pinned').checked = false;
+      document.getElementById('p-content').value = '';
+    }
+
+    function renderAdminList() {
+      const el = document.getElementById('posts-admin-list');
+      el.innerHTML = data.posts.map((p, i) => `
+        <div class="row">
+          <div><strong>${p.title}</strong><br><small style="color:#666">${p.date} ${p.pinned ? '· 📌 Sabitli' : ''}</small></div>
+          <div>
+            <button class="sec" style="margin:0; padding:6px 10px;" onclick="editPost(${i})">Düzenle</button>
+            <button class="sec" style="margin:0; padding:6px 10px;" onclick="togglePin(${i})">${p.pinned ? 'Kaldır' : 'Sabitle'}</button>
+            <button class="danger" style="margin:0; padding:6px 10px;" onclick="deletePost(${i})">Sil</button>
+          </div>
+        </div>`).join('') || '<p>Henüz yazı yok.</p>';
+    }
+
+    function editPost(i) {
+      const p = data.posts[i];
+      document.getElementById('edit-index').value = i;
+      document.getElementById('form-heading').textContent = 'Yazıyı Düzenle';
+      document.getElementById('p-title').value = p.title;
+      document.getElementById('p-date').value = p.date;
+      document.getElementById('p-pinned').checked = !!p.pinned;
+      document.getElementById('p-content').value = p.content;
+      openTab('new');
+    }
+
+    function togglePin(i) {
+      data.posts[i].pinned = !data.posts[i].pinned;
+      renderAdminList();
+      commitToGitHub('Sabitleme değiştirildi');
+    }
+
+    function deletePost(i) {
+      if (!confirm('Bu yazıyı silmek istediğine emin misin?')) return;
+      data.posts.splice(i, 1);
+      renderAdminList();
+      commitToGitHub('Yazı silindi');
+    }
+
+    function saveProfile() {
+      data.profile = {
+        name: document.getElementById('pr-name').value.trim(),
+        handle: document.getElementById('pr-handle').value.trim(),
+        avatar: document.getElementById('pr-avatar').value.trim(),
+        copyright: document.getElementById('pr-copy').value.trim()
+      };
+      commitToGitHub('Profil güncellendi');
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

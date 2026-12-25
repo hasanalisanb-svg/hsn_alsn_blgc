@@ -17,7 +17,7 @@
     .card h3 { margin: 0 0 4px; font-size: 16px; }
     .card p { margin: 0; color: #666; font-size: 13px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
-    input[type="text"], input[type="password"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; font-family: inherit; }
+    input[type="text"], input[type="password"], input[type="file"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; }
     textarea.body-edit { font-family: "Times New Roman", Times, serif; font-size: 17px; min-height: 220px; line-height: 1.6; }
     button { background: #1c1c1c; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
     button.sec { background: #ececec; color: #1c1c1c; }
@@ -71,9 +71,9 @@
 
     <!-- Profil Paneli -->
     <section id="tab-profile" class="panel hidden">
-      <label>Yeni Fotoğraf Yükle (PNG/JPG)</label>
-      <input id="pr-file" type="file" accept="image/*">
       <h3 style="margin-top:0;">Profil Ayarları</h3>
+      <label>Yeni Fotoğraf Yükle (JPG / PNG / WEBP)</label>
+      <input id="pr-file" type="file" accept="image/*">
       <label>Ad Soyad</label>
       <input id="pr-name" type="text">
       <label>Kullanıcı Adı</label>
@@ -213,14 +213,61 @@
       commitToGitHub('Yazı silindi');
     }
 
-    function saveProfile() {
-      data.profile = {
-        name: document.getElementById('pr-name').value.trim(),
-        handle: document.getElementById('pr-handle').value.trim(),
-        avatar: document.getElementById('pr-avatar').value.trim(),
-        copyright: document.getElementById('pr-copy').value.trim()
-      };
-      commitToGitHub('Profil güncellendi');
+    async function uploadFileToGitHub(file, targetName) {
+      const token = document.getElementById('gh-token').value.trim();
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      let sha = '';
+      const check = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${targetName}`);
+      if (check.ok) {
+        const existing = await check.json();
+        sha = existing.sha || '';
+      }
+
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${targetName}`, {
+        method: 'PUT',
+        headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: 'Profil fotoğrafı güncellendi',
+          content: base64,
+          ...(sha ? { sha } : {})
+        })
+      });
+      if (!res.ok) throw new Error('Fotoğraf yüklenemedi');
+    }
+
+    async function saveProfile() {
+      const token = document.getElementById('gh-token').value.trim();
+      if (!token) { setMsg('Lütfen önce GitHub Token anahtarını gir.', true); return; }
+
+      let avatarPath = document.getElementById('pr-avatar').value.trim() || 'avatar.jpg';
+      const fileInput = document.getElementById('pr-file');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+
+      try {
+        if (file) {
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+          avatarPath = `avatar.${ext === 'jpeg' ? 'jpg' : ext}`;
+          setMsg('Fotoğraf yükleniyor...');
+          await uploadFileToGitHub(file, avatarPath);
+          document.getElementById('pr-avatar').value = avatarPath;
+          fileInput.value = '';
+        }
+        data.profile = {
+          name: document.getElementById('pr-name').value.trim(),
+          handle: document.getElementById('pr-handle').value.trim(),
+          avatar: avatarPath,
+          copyright: document.getElementById('pr-copy').value.trim()
+        };
+        commitToGitHub('Profil güncellendi');
+      } catch (e) {
+        setMsg('Hata: ' + e.message, true);
+      }
     }
 
     loadData();

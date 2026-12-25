@@ -9,7 +9,7 @@
   <!-- Sosyal paylaşım önizlemesi (Open Graph) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hasan Alişan Bilgiç">
-  <meta property="og:description" content="Deneme, şiir, şehir notları ve kişisel yazılar.">
+  <meta property="og:description" content="Düşünce yazıları.">
   <meta property="og:image" content="https://hasanalisanb-svg.github.io/hsn_alsn_blgc/avatar.jpg">
   <meta property="og:url" content="https://hasanalisanb-svg.github.io/hsn_alsn_blgc/">
   <meta name="twitter:card" content="summary_large_image">
@@ -57,6 +57,23 @@
     }
     hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
     .section-title { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 14px; text-transform: uppercase; }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(233, 222, 199, 0.35);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--muted);
+      background: rgba(233, 222, 199, 0.55);
+    }
+    .search-input::placeholder { color: var(--muted); }
     .tags-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tag-btn { border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 4px 10px; border-radius: 999px; font-size: 12.5px; cursor: pointer; }
     .tag-btn.active { background: var(--box); color: var(--text); font-weight: 600; }
@@ -92,6 +109,7 @@
       <hr>
       <section>
         <h2 class="section-title">Bütün Yazılar</h2>
+        <input id="search-input" class="search-input" type="search" placeholder="Başlık veya etiket ara..." oninput="setSearch(this.value)">
         <div id="tags-bar" class="tags-bar"></div>
         <div id="all-list"></div>
       </section>
@@ -118,6 +136,7 @@
   <script>
     let siteData = null;
     let activeTag = 'Tümü';
+    let searchQuery = '';
     let currentPostId = '';
 
     function readingMinutes(text) {
@@ -210,12 +229,26 @@
       const pinned = published.filter(p => p.pinned);
       document.getElementById('pinned-list').innerHTML = pinned.map(p => renderItem(p, true)).join('') || '<p class="comments-empty">Sabitlenmiş yazı yok.</p>';
 
-      const filtered = activeTag === 'Tümü' ? published : published.filter(p => (p.tag || '').trim() === activeTag);
-      document.getElementById('all-list').innerHTML = filtered.map(p => renderItem(p, false)).join('') || '<p class="comments-empty">Bu etikette yazı yok.</p>';
+      const q = searchQuery.trim().toLocaleLowerCase('tr');
+      const filtered = published.filter(p => {
+        const matchesTag = activeTag === 'Tümü' || (p.tag || '').trim() === activeTag;
+        if (!matchesTag) return false;
+        if (!q) return true;
+        const title = (p.title || '').toLocaleLowerCase('tr');
+        const tag = (p.tag || '').toLocaleLowerCase('tr');
+        return title.includes(q) || tag.includes(q);
+      });
+
+      document.getElementById('all-list').innerHTML = filtered.map(p => renderItem(p, false)).join('') || '<p class="comments-empty">Aramaya uygun yazı bulunamadı.</p>';
     }
 
     function setTag(tag) {
       activeTag = tag;
+      renderLists();
+    }
+
+    function setSearch(val) {
+      searchQuery = val || '';
       renderLists();
     }
 

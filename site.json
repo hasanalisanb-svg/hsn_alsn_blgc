@@ -1,0 +1,17 @@
+{
+  "profile": {
+    "name": "Hasan Alişan Bilgiç",
+    "handle": "@hsn_alsn_blgc",
+    "avatar": "avatar.jpg",
+    "copyright": "Bu site, Hasan Alişan Bilgiç'e ait kişisel blog hesabıdır. Yayımlanan yazıların tüm telif hakları şahsıma aittir. İzinsiz kopyalanamaz ve yayımlanamaz."
+  },
+  "posts": [
+    {
+      "id": "bir-sehrin-hatirasinda",
+      "title": "Bir Şehrin Hatırasında",
+      "date": "24 Aralık 2026",
+      "pinned": true,
+      "content": "Şehirler yalnızca sokaklardan, caddelerden ve binalardan ibaret değildir. Her köşesinde bir hatıra, her sokağında geçmişten kalan bir ses saklıdır...\n\nİnsan bazen bir şehri değil, o şehirde bıraktığı kendisini özler. Zaman geçer, insanlar değişir; fakat bazı hatıralar aynı yerde beklemeye devam eder."
+    }
+  ]
+}

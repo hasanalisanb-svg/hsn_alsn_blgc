@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Blog Yönetimi</title>
+  <link rel="icon" type="image/jpeg" href="avatar.jpg">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; padding: 24px 16px; background: #f6f6f6; color: #1c1c1c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -45,7 +46,7 @@
     <div class="grid">
       <div class="card active" id="card-new" onclick="openTab('new')"><h3>➕ Yeni yazı</h3><p>Yazı oluştur ve yayımla.</p></div>
       <div class="card" id="card-edit" onclick="openTab('edit')"><h3>✏️ Düzenle / Sabitle</h3><p>Taslak, etiket ve sabitleme.</p></div>
-      <div class="card" id="card-profile" onclick="openTab('profile')"><h3>👤 Profil ayarları</h3><p>Fotoğraf, isim ve telif yazısı.</p></div>
+      <div class="card" id="card-profile" onclick="openTab('profile')"><h3>👤 Profil ayarları</h3><p>Fotoğraf, duruş ve bağlantılar.</p></div>
       <div class="card" id="card-info" onclick="openTab('info')"><h3>💬 Yedek & İstatistik</h3><p>JSON yedeği ve notlar.</p></div>
     </div>
 
@@ -98,6 +99,15 @@
 
       <label>Kullanıcı Adı</label>
       <input id="pr-handle" type="text" value="@hsn_alsn_blgc">
+
+      <label>Kısa Duruş Cümlesi (Biyografi)</label>
+      <input id="pr-bio" type="text" placeholder="Örn: Deneme, şiir ve şehir notları.">
+
+      <label>Instagram Bağlantısı veya Kullanıcı Adı</label>
+      <input id="pr-instagram" type="text" placeholder="Örn: hsn_alsn_blgc">
+
+      <label>İletişim (E-posta veya Bağlantı)</label>
+      <input id="pr-contact" type="text" placeholder="Örn: mail@ornek.com">
 
       <label>Profil Fotoğrafı Dosya Adı</label>
       <input id="pr-avatar" type="text" value="avatar.jpg">
@@ -171,11 +181,15 @@
         const decoded = decodeURIComponent(escape(atob((res.content || '').replace(/\n/g, ''))));
         data = JSON.parse(decoded);
         data.posts = Array.isArray(data.posts) ? data.posts : [];
-        document.getElementById('pr-name').value = data.profile.name || 'Hasan Alişan Bilgiç';
-        document.getElementById('pr-handle').value = data.profile.handle || '@hsn_alsn_blgc';
-        document.getElementById('pr-avatar').value = data.profile.avatar || 'avatar.jpg';
-        document.getElementById('pr-copy').value = data.profile.copyright || '';
-        const av = data.profile.avatar || 'avatar.jpg';
+        const p = data.profile || {};
+        document.getElementById('pr-name').value = p.name || 'Hasan Alişan Bilgiç';
+        document.getElementById('pr-handle').value = p.handle || '@hsn_alsn_blgc';
+        document.getElementById('pr-bio').value = p.bio || '';
+        document.getElementById('pr-instagram').value = p.instagram || '';
+        document.getElementById('pr-contact').value = p.contact || '';
+        document.getElementById('pr-avatar').value = p.avatar || 'avatar.jpg';
+        document.getElementById('pr-copy').value = p.copyright || '';
+        const av = p.avatar || 'avatar.jpg';
         document.getElementById('pr-preview').src = `${av}?t=${Date.now()}`;
       } catch (e) {
         setMsg('site.json okunamadı: ' + e.message, true);
@@ -262,6 +276,9 @@
         data.profile = {
           name: document.getElementById('pr-name').value.trim() || 'Hasan Alişan Bilgiç',
           handle: document.getElementById('pr-handle').value.trim() || '@hsn_alsn_blgc',
+          bio: document.getElementById('pr-bio').value.trim(),
+          instagram: document.getElementById('pr-instagram').value.trim(),
+          contact: document.getElementById('pr-contact').value.trim(),
           avatar: avatarPath,
           copyright: document.getElementById('pr-copy').value.trim()
         };

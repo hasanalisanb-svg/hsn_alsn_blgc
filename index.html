@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Hasan Alişan Bilgiç</title>
+
+  <!-- Sosyal paylaşım önizlemesi (Open Graph) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hasan Alişan Bilgiç">
+  <meta property="og:description" content="Deneme, şiir, şehir notları ve kişisel yazılar.">
+  <meta property="og:image" content="https://hasanalisanb-svg.github.io/hsn_alsn_blgc/avatar.jpg">
+  <meta property="og:url" content="https://hasanalisanb-svg.github.io/hsn_alsn_blgc/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Sekme ikonu (favicon) -->
+  <link rel="icon" type="image/jpeg" href="avatar.jpg">
+  <link rel="apple-touch-icon" href="avatar.jpg">
+
   <style>
     :root {
       --bg: #f3ead8; --card: #f8f2e4; --box: #e9dec7;
@@ -17,6 +30,10 @@
     .avatar { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); background: var(--box); }
     h1 { margin: 14px 0 4px; font-size: 26px; font-weight: 700; }
     .handle { margin: 0; color: var(--muted); font-size: 15px; }
+    .bio { margin: 10px auto 0; max-width: 500px; color: var(--text); font-size: 15px; }
+    .links { margin-top: 10px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .links a { color: var(--muted); font-size: 13.5px; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+    .links a:hover { color: var(--text); }
     .copyright { background: var(--box); padding: 14px 18px; border-radius: 10px; font-size: 14px; margin: 24px 0; text-align: left; }
     hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
     .section-title { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; margin: 0 0 14px; text-transform: uppercase; }
@@ -28,7 +45,10 @@
     .post-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
     .post-meta { font-size: 13px; color: var(--muted); }
     .pin { color: var(--muted); font-size: 15px; margin-left: 12px; }
-    .back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 18px; cursor: pointer; }
+    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .back { color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
+    .copy-btn { border: 1px solid var(--line); background: var(--box); color: var(--text); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .copy-btn:hover { filter: brightness(0.97); }
     .article-body { font-family: "Times New Roman", Times, Georgia, serif; font-size: 12pt; line-height: 1.75; white-space: pre-line; }
     .comments-empty { color: var(--muted); font-size: 15px; margin: 0; }
     .hidden { display: none; }
@@ -41,6 +61,8 @@
         <img id="avatar" class="avatar" src="avatar.jpg" alt="Profil">
         <h1 id="name">Hasan Alişan Bilgiç</h1>
         <p id="handle" class="handle">@hsn_alsn_blgc</p>
+        <p id="bio" class="bio"></p>
+        <div id="profile-links" class="links"></div>
         <div id="copyright" class="copyright"></div>
       </header>
       <hr>
@@ -57,7 +79,10 @@
     </div>
 
     <div id="post-view" class="hidden">
-      <a class="back" onclick="showHome()">← Tüm Yazılar</a>
+      <div class="post-top">
+        <a class="back" onclick="showHome()">← Tüm Yazılar</a>
+        <button id="copy-link-btn" class="copy-btn" onclick="copyPostLink()">Bağlantıyı kopyala</button>
+      </div>
       <h1 id="post-title" style="margin:0 0 6px; font-size:28px;"></h1>
       <div id="post-meta" class="post-meta"></div>
       <hr>
@@ -73,6 +98,7 @@
   <script>
     let siteData = null;
     let activeTag = 'Tümü';
+    let currentPostId = '';
 
     function readingMinutes(text) {
       const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
@@ -91,9 +117,12 @@
       const published = (siteData.posts || []).filter(x => !x.draft);
       const p = published.find(x => x.id === id);
       if (!p) return;
+      currentPostId = p.id;
+      document.title = `${p.title} · ${siteData.profile?.name || 'Hasan Alişan Bilgiç'}`;
       document.getElementById('post-title').textContent = p.title;
       document.getElementById('post-meta').textContent = formatMeta(p);
       document.getElementById('post-content').textContent = p.content;
+      document.getElementById('copy-link-btn').textContent = 'Bağlantıyı kopyala';
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('post-view').classList.remove('hidden');
       window.scrollTo(0, 0);
@@ -101,9 +130,44 @@
     }
 
     function showHome() {
+      currentPostId = '';
+      document.title = siteData?.profile?.name || 'Hasan Alişan Bilgiç';
       document.getElementById('post-view').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
       history.replaceState(null, '', location.pathname);
+    }
+
+    async function copyPostLink() {
+      if (!currentPostId) return;
+      const shareUrl = `${location.origin}${location.pathname}#yazi=${currentPostId}`;
+      const btn = document.getElementById('copy-link-btn');
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        btn.textContent = 'Kopyalandı ✓';
+      } catch {
+        prompt('Bağlantıyı kopyala:', shareUrl);
+        btn.textContent = 'Bağlantıyı kopyala';
+      }
+      setTimeout(() => { btn.textContent = 'Bağlantıyı kopyala'; }, 2000);
+    }
+
+    function renderProfileLinks(profile) {
+      const box = document.getElementById('profile-links');
+      const items = [];
+      const ig = (profile.instagram || '').trim();
+      const contact = (profile.contact || '').trim();
+
+      if (ig) {
+        const cleanHandle = ig.replace(/^@/, '');
+        const igUrl = ig.startsWith('http') ? ig : `https://instagram.com/${cleanHandle}`;
+        items.push(`<a href="${igUrl}" target="_blank" rel="noopener">Instagram</a>`);
+      }
+      if (contact) {
+        const isMail = contact.includes('@') && !contact.startsWith('http');
+        const href = isMail ? `mailto:${contact}` : (contact.startsWith('http') ? contact : `https://${contact}`);
+        items.push(`<a href="${href}" target="_blank" rel="noopener">İletişim</a>`);
+      }
+      box.innerHTML = items.join('');
     }
 
     function renderLists() {
@@ -139,11 +203,24 @@
       .then(r => r.json())
       .then(data => {
         siteData = data;
-        document.title = data.profile.name || 'Hasan Alişan Bilgiç';
-        document.getElementById('name').textContent = data.profile.name || 'Hasan Alişan Bilgiç';
-        document.getElementById('handle').textContent = data.profile.handle || '@hsn_alsn_blgc';
-        document.getElementById('avatar').src = (data.profile.avatar || 'avatar.jpg') + '?t=' + Date.now();
-        document.getElementById('copyright').textContent = data.profile.copyright || '';
+        const p = data.profile || {};
+        document.title = p.name || 'Hasan Alişan Bilgiç';
+        document.getElementById('name').textContent = p.name || 'Hasan Alişan Bilgiç';
+        document.getElementById('handle').textContent = p.handle || '@hsn_alsn_blgc';
+
+        const bioEl = document.getElementById('bio');
+        bioEl.textContent = p.bio || '';
+        bioEl.classList.toggle('hidden', !(p.bio || '').trim());
+
+        renderProfileLinks(p);
+
+        const avatarUrl = (p.avatar || 'avatar.jpg') + '?t=' + Date.now();
+        document.getElementById('avatar').src = avatarUrl;
+        document.getElementById('copyright').textContent = p.copyright || '';
+
+        const descMeta = document.querySelector('meta[property="og:description"]');
+        if (descMeta && p.bio) descMeta.setAttribute('content', p.bio);
+
         renderLists();
 
         if (location.hash.startsWith('#yazi=')) {

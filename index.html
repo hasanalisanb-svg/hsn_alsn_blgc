@@ -56,6 +56,13 @@
     .post-item:hover .post-title { text-decoration: underline; }
     .post-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
     .post-meta { font-size: 13px; color: var(--muted); }
+    .post-excerpt {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--muted);
+      line-height: 1.45;
+    }
     .pin { color: var(--muted); font-size: 15px; margin-left: 12px; }
     .post-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
     .back { color: var(--muted); text-decoration: none; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
@@ -141,6 +148,14 @@
       return parts.join(' · ');
     }
 
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function showPost(id) {
       const published = (siteData.posts || []).filter(x => !x.draft);
       const p = published.find(x => x.id === id);
@@ -218,14 +233,18 @@
         ? tags.map(t => `<button class="tag-btn ${t === activeTag ? 'active' : ''}" onclick="setTag('${t.replace(/'/g, "\\'")}')">${t}</button>`).join('')
         : '';
 
-      const renderItem = (p, showPin) => `
+      const renderItem = (p, showPin) => {
+        const excerpt = (p.excerpt || '').trim();
+        return `
         <div class="post-item" onclick="showPost('${p.id}')">
           <div>
-            <p class="post-title">${p.title}</p>
+            <p class="post-title">${escapeHtml(p.title)}</p>
             <span class="post-meta">${formatMeta(p)}</span>
+            ${excerpt ? `<p class="post-excerpt">${escapeHtml(excerpt)}</p>` : ''}
           </div>
           ${showPin ? '<span class="pin">📌</span>' : ''}
         </div>`;
+      };
 
       const pinned = published.filter(p => p.pinned);
       document.getElementById('pinned-list').innerHTML = pinned.map(p => renderItem(p, true)).join('') || '<p class="comments-empty">Sabitlenmiş yazı yok.</p>';

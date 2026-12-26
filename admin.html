@@ -7,42 +7,53 @@
   <title>Blog Yönetimi</title>
   <link rel="icon" type="image/jpeg" href="avatar.jpg">
   <style>
+    :root {
+      --bg: #f3ead8; --card: #f8f2e4; --box: #e9dec7;
+      --line: #d4c5a9; --text: #2e2922; --muted: #6e6353;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px 16px; background: #f6f6f6; color: #1c1c1c; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .wrap { max-width: 780px; margin: 0 auto; background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 28px; }
+    body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .wrap { max-width: 780px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
     .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .badge { background: #e6f7ea; color: #1a7f37; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .badge { background: rgba(26, 127, 55, 0.12); color: #1a7f37; border: 1px solid rgba(26, 127, 55, 0.25); padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
     @media (max-width: 680px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .card { border: 1px solid #eaeaea; border-radius: 12px; padding: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
-    .card:hover, .card.active { background: #fafafa; border-color: #1c1c1c; }
-    .card h3 { margin: 0 0 4px; font-size: 15px; }
-    .card p { margin: 0; color: #666; font-size: 12.5px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
-    input[type="text"], input[type="password"], input[type="file"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; }
+    .card { background: rgba(233, 222, 199, 0.35); border: 1px solid var(--line); border-radius: 12px; padding: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
+    .card:hover, .card.active { background: var(--box); border-color: var(--muted); }
+    .card h3 { margin: 0 0 4px; font-size: 15px; color: var(--text); }
+    .card p { margin: 0; color: var(--muted); font-size: 12.5px; }
+    .token-box { background: rgba(233, 222, 199, 0.52); border: 1px solid var(--line); padding: 12px 14px; border-radius: 10px; margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: var(--text); }
+    input[type="text"], input[type="password"], input[type="file"], textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+      font-size: 14px; font-family: inherit; background: rgba(248, 242, 228, 0.85); color: var(--text); outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+      border-color: var(--muted); background: var(--card);
+    }
     .fmt-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
     .fmt-btn {
-      margin: 0; padding: 5px 11px; border-radius: 7px; border: 1px solid #d4d4d4;
-      background: #f4f4f4; color: #1c1c1c; font-size: 13px; font-weight: 600; cursor: pointer;
+      margin: 0; padding: 5px 11px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--box); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .fmt-btn:hover { background: #e8e8e8; }
+    .fmt-btn:hover { border-color: var(--muted); filter: brightness(0.97); }
     textarea.body-edit { font-family: "Times New Roman", Times, serif; font-size: 12pt; min-height: 220px; line-height: 1.75; }
     textarea.source-edit { min-height: 84px; line-height: 1.55; }
     textarea.glossary-edit { min-height: 96px; line-height: 1.55; font-size: 13.5px; }
-    .live-stats { margin-top: 6px; font-size: 12.5px; color: #666; text-align: right; }
+    .live-stats { margin-top: 6px; font-size: 12.5px; color: var(--muted); text-align: right; }
     .checks { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; }
     .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; cursor: pointer; }
-    button { background: #1c1c1c; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
-    button.sec { background: #ececec; color: #1c1c1c; }
-    button.danger { background: #cf222e; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; gap: 10px; }
-    .meta-pill { font-size: 12px; background: #f1f1f1; color: #444; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
-    .draft-pill { background: #fff4cc; color: #7a5200; }
+    button { background: var(--text); color: var(--card); border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+    button.sec { background: var(--box); color: var(--text); border: 1px solid var(--line); }
+    button.danger { background: #a62b33; color: #fff; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+    .meta-pill { font-size: 12px; background: var(--box); color: var(--muted); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+    .draft-pill { background: rgba(180, 128, 25, 0.16); color: #7a5200; border-color: rgba(180, 128, 25, 0.35); }
     .msg { margin-top: 14px; font-size: 13.5px; color: #1a7f37; font-weight: 600; white-space: pre-line; }
-    .panel { border-top: 1px solid #eee; padding-top: 16px; }
+    .panel { border-top: 1px solid var(--line); padding-top: 16px; }
     .hidden { display: none; }
     .avatar-preview-box { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
-    .avatar-preview { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid #d4d4d4; background: #f3ead8; }
+    .avatar-preview { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: var(--box); }
   </style>
 </head>
 <body>
@@ -59,7 +70,7 @@
       <div class="card" id="card-info" onclick="openTab('info')"><h3>💬 Yedek & İstatistik</h3><p>JSON yedeği ve notlar.</p></div>
     </div>
 
-    <div style="background:#f9f9f9; padding:12px 14px; border-radius:10px; margin-bottom:18px;">
+    <div class="token-box">
       <label style="margin:0 0 6px;">GitHub Erişim Anahtarı (Token) — kaydetmek için gerekir</label>
       <input id="gh-token" type="password" placeholder="ghp_... (yalnızca bu oturumda kullanılır)">
     </div>
@@ -129,7 +140,7 @@
 
     <section id="tab-info" class="panel hidden">
       <h3 style="margin-top:0;">Yedekleme ve Notlar</h3>
-      <p style="font-size:14px; color:#555; line-height:1.6;">
+      <p style="font-size:14px; color:var(--muted); line-height:1.6;">
         Düzenleme yapmadan önce <strong>site.json</strong> yedeğini bilgisayarına indirebilirsin.
       </p>
       <button class="sec" onclick="downloadBackup()">site.json Yedeğini İndir</button>
@@ -156,7 +167,7 @@
     function setMsg(txt, err = false) {
       const el = document.getElementById('status');
       el.textContent = txt;
-      el.style.color = err ? '#cf222e' : '#1a7f37';
+      el.style.color = err ? '#a62b33' : '#1a7f37';
     }
 
     function wrapSelection(prefix, suffix) {
@@ -378,7 +389,7 @@
             ${p.tag ? `<span class="meta-pill">${p.tag}</span>` : ''}
             <span class="meta-pill">${s.chars.toLocaleString('tr-TR')} karakter</span>
             <span class="meta-pill">${s.minutes} dk</span>
-            <br><small style="color:#666">${p.date || ''} ${p.pinned ? '· 📌 Sabitli' : ''} ${hasGlossary ? '· Kavramlı' : ''} ${p.source ? '· Kaynaklı' : ''}</small>
+            <br><small style="color:var(--muted)">${p.date || ''} ${p.pinned ? '· 📌 Sabitli' : ''} ${hasGlossary ? '· Kavramlı' : ''} ${p.source ? '· Kaynaklı' : ''}</small>
           </div>
           <div>
             <button class="sec" style="margin:0; padding:6px 10px;" onclick="editPost(${i})">Düzenle</button>

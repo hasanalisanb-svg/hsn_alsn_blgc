@@ -20,14 +20,15 @@
     .card p { margin: 0; color: #666; font-size: 12.5px; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
     input[type="text"], input[type="password"], input[type="file"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #d4d4d4; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; }
+    .fmt-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+    .fmt-btn {
+      margin: 0; padding: 5px 11px; border-radius: 7px; border: 1px solid #d4d4d4;
+      background: #f4f4f4; color: #1c1c1c; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .fmt-btn:hover { background: #e8e8e8; }
     textarea.body-edit { font-family: "Times New Roman", Times, serif; font-size: 12pt; min-height: 220px; line-height: 1.75; }
     textarea.source-edit { min-height: 84px; line-height: 1.55; }
-    .live-stats {
-      margin-top: 6px;
-      font-size: 12.5px;
-      color: #666;
-      text-align: right;
-    }
+    .live-stats { margin-top: 6px; font-size: 12.5px; color: #666; text-align: right; }
     .checks { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 10px; }
     .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; cursor: pointer; }
     button { background: #1c1c1c; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
@@ -78,6 +79,12 @@
         <label><input id="p-draft" type="checkbox"> Taslak olarak kaydet (ziyaretçide görünmez)</label>
       </div>
       <label>Yazı Metni (Times New Roman · 12 pt)</label>
+      <div class="fmt-bar" aria-label="Biçimlendirme">
+        <button type="button" class="fmt-btn" onclick="wrapSelection('**', '**')"><strong>K</strong> Kalın</button>
+        <button type="button" class="fmt-btn" onclick="wrapSelection('*', '*')"><em>İ</em> İtalik</button>
+        <button type="button" class="fmt-btn" onclick="wrapSelection('***', '***')"><strong><em>K+İ</em></strong></button>
+        <button type="button" class="fmt-btn" onclick="wrapSelection('__', '__')"><span style="text-decoration:underline;">A</span> Altı çizili</button>
+      </div>
       <textarea id="p-content" class="body-edit" placeholder="Yazını buraya yaz..." oninput="updateLiveStats()"></textarea>
       <div id="live-stats" class="live-stats">0 karakter · 0 kelime · 1 dk okuma</div>
       <label>Kaynak / Notlar (yazının en altında kutuda görünür, isteğe bağlı)</label>
@@ -147,6 +154,17 @@
       const el = document.getElementById('status');
       el.textContent = txt;
       el.style.color = err ? '#cf222e' : '#1a7f37';
+    }
+
+    function wrapSelection(prefix, suffix) {
+      const ta = document.getElementById('p-content');
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const selected = ta.value.slice(start, end);
+      const replacement = prefix + (selected || 'metin') + suffix;
+      ta.setRangeText(replacement, start, end, 'select');
+      ta.focus();
+      updateLiveStats();
     }
 
     function countStats(text) {

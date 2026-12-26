@@ -70,6 +70,32 @@
       text-align: justify; hyphens: auto;
     }
     .article-body u { text-underline-offset: 3px; }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .glossary-card {
+      background: rgba(233, 222, 199, 0.42);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--muted);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .glossary-term {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+    .glossary-desc {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0;
+    }
     .source-box {
       margin-top: 20px; padding: 14px 16px;
       background: rgba(233, 222, 199, 0.48); border: 1px solid var(--line); border-radius: 10px;
@@ -114,6 +140,12 @@
       <div id="post-meta" class="post-meta"></div>
       <hr>
       <article id="post-content" class="article-body"></article>
+
+      <section id="glossary-section" class="hidden">
+        <h2 class="section-title" style="margin-top:24px;">Kavram ve Bilgi Kartları</h2>
+        <div id="post-glossary" class="glossary-grid"></div>
+      </section>
+
       <section id="source-section" class="hidden">
         <h2 class="section-title" style="margin-top:22px;">Kaynak ve Notlar</h2>
         <div id="post-source" class="source-box"></div>
@@ -162,6 +194,21 @@
       return html;
     }
 
+    function parseGlossary(raw) {
+      return (raw || '')
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const idx = line.indexOf(':');
+          if (idx === -1) return { term: line, desc: '' };
+          return {
+            term: line.slice(0, idx).trim(),
+            desc: line.slice(idx + 1).trim()
+          };
+        });
+    }
+
     function showPost(id) {
       const published = (siteData.posts || []).filter(x => !x.draft);
       const p = published.find(x => x.id === id);
@@ -171,6 +218,22 @@
       document.getElementById('post-title').textContent = p.title;
       document.getElementById('post-meta').textContent = formatMeta(p);
       document.getElementById('post-content').innerHTML = formatInlineText(p.content || '');
+
+      const cards = parseGlossary(p.glossary || '');
+      const glossarySection = document.getElementById('glossary-section');
+      const glossaryBox = document.getElementById('post-glossary');
+      if (cards.length > 0) {
+        glossaryBox.innerHTML = cards.map(c => `
+          <div class="glossary-card">
+            <p class="glossary-term">${formatInlineText(c.term)}</p>
+            ${c.desc ? `<p class="glossary-desc">${formatInlineText(c.desc)}</p>` : ''}
+          </div>
+        `).join('');
+        glossarySection.classList.remove('hidden');
+      } else {
+        glossaryBox.innerHTML = '';
+        glossarySection.classList.add('hidden');
+      }
 
       const sourceText = (p.source || p.sources || '').trim();
       const sourceSection = document.getElementById('source-section');

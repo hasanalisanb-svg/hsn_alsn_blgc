@@ -57,11 +57,7 @@
     .post-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
     .post-meta { font-size: 13px; color: var(--muted); }
     .post-excerpt {
-      margin: 4px 0 0;
-      font-size: 13px;
-      font-style: italic;
-      color: var(--muted);
-      line-height: 1.45;
+      margin: 4px 0 0; font-size: 13px; font-style: italic; color: var(--muted); line-height: 1.45;
     }
     .pin { color: var(--muted); font-size: 15px; margin-left: 12px; }
     .post-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -73,6 +69,7 @@
       font-size: 12pt; line-height: 1.75; white-space: pre-line;
       text-align: justify; hyphens: auto;
     }
+    .article-body u { text-underline-offset: 3px; }
     .source-box {
       margin-top: 20px; padding: 14px 16px;
       background: rgba(233, 222, 199, 0.48); border: 1px solid var(--line); border-radius: 10px;
@@ -156,6 +153,15 @@
         .replace(/"/g, '&quot;');
     }
 
+    function formatInlineText(raw) {
+      let html = escapeHtml(raw);
+      html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, '$1<em>$2</em>');
+      html = html.replace(/__(.+?)__/g, '<u>$1</u>');
+      return html;
+    }
+
     function showPost(id) {
       const published = (siteData.posts || []).filter(x => !x.draft);
       const p = published.find(x => x.id === id);
@@ -164,13 +170,13 @@
       document.title = `${p.title} · ${siteData.profile?.name || 'Hasan Alişan Bilgiç'}`;
       document.getElementById('post-title').textContent = p.title;
       document.getElementById('post-meta').textContent = formatMeta(p);
-      document.getElementById('post-content').textContent = p.content;
+      document.getElementById('post-content').innerHTML = formatInlineText(p.content || '');
 
       const sourceText = (p.source || p.sources || '').trim();
       const sourceSection = document.getElementById('source-section');
       const sourceBox = document.getElementById('post-source');
       if (sourceText) {
-        sourceBox.textContent = sourceText;
+        sourceBox.innerHTML = formatInlineText(sourceText);
         sourceSection.classList.remove('hidden');
       } else {
         sourceBox.textContent = '';

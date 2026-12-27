@@ -96,11 +96,17 @@
         <button type="button" class="fmt-btn" onclick="wrapSelection('*', '*')"><em>İ</em> İtalik</button>
         <button type="button" class="fmt-btn" onclick="wrapSelection('***', '***')"><strong><em>K+İ</em></strong></button>
         <button type="button" class="fmt-btn" onclick="wrapSelection('__', '__')"><span style="text-decoration:underline;">A</span> Altı çizili</button>
+        <button type="button" class="fmt-btn" onclick="insertFootnote()">¹ Dipnot ekle</button>
       </div>
-      <textarea id="p-content" class="body-edit" placeholder="Yazını buraya yaz..." oninput="updateLiveStats()"></textarea>
+      <textarea id="p-content" class="body-edit" placeholder="Yazını buraya yaz... Dipnot için [^1] kullanabilirsin." oninput="updateLiveStats()"></textarea>
       <div id="live-stats" class="live-stats">0 karakter · 0 kelime · 1 dk okuma</div>
+
+      <label>Dipnotlar (isteğe bağlı — her satıra "1: Açıklama" yaz; boşsa görünmez)</label>
+      <textarea id="p-footnotes" class="glossary-edit" placeholder="1: Bu yorumun dayandığı eser, sayfa veya ek not.&#10;2: İkinci dipnot açıklaması."></textarea>
+
       <label>Kavram / Bilgi Kartları (isteğe bağlı — her satıra "Kavram: Açıklama" yaz)</label>
       <textarea id="p-glossary" class="glossary-edit" placeholder="Dârülislam: İslam hukukunun ve idaresinin geçerli olduğu yurt tasavvuru.&#10;Siyaset-i Şer'iyye: Yönetim pratiğini şer'î ilkelerle buluşturan fıkıh geleneği."></textarea>
+
       <label>Kaynak / Notlar (yazının en altında kutuda görünür, isteğe bağlı)</label>
       <textarea id="p-source" class="source-edit" placeholder="Örn: Kitap adı, yazar, sayfa veya ders notu..."></textarea>
       <button onclick="savePost()">Kaydet ve Yayımla</button>
@@ -179,6 +185,26 @@
       ta.setRangeText(replacement, start, end, 'select');
       ta.focus();
       updateLiveStats();
+    }
+
+    function insertFootnote() {
+      const ta = document.getElementById('p-content');
+      const fnTa = document.getElementById('p-footnotes');
+      const existingMatches = [...(ta.value.matchAll(/\[\^(\d+)\]/g))];
+      const nextNum = existingMatches.length
+        ? Math.max(...existingMatches.map(m => parseInt(m[1], 10))) + 1
+        : 1;
+      const marker = `[^${nextNum}]`;
+      const pos = ta.selectionEnd ?? ta.value.length;
+      ta.setRangeText(marker, pos, pos, 'end');
+      ta.focus();
+      updateLiveStats();
+
+      const currentFn = fnTa.value.trim();
+      const linePrefix = `${nextNum}: `;
+      if (!new RegExp(`(^|\\n)${nextNum}\\s*:`).test(currentFn)) {
+        fnTa.value = currentFn ? `${currentFn}\n${linePrefix}` : linePrefix;
+      }
     }
 
     function countStats(text) {
@@ -339,13 +365,14 @@
       const pinned = document.getElementById('p-pinned').checked;
       const draft = document.getElementById('p-draft').checked;
       const content = document.getElementById('p-content').value.trim();
+      const footnotes = document.getElementById('p-footnotes').value.trim();
       const glossary = document.getElementById('p-glossary').value.trim();
       const source = document.getElementById('p-source').value.trim();
       if (!title || !content) { setMsg('Başlık ve yazı metni boş olamaz.', true); return; }
 
       const idx = parseInt(document.getElementById('edit-index').value, 10);
       const id = title.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/g, '-').replace(/^-|-$/g, '') || ('yazi-' + Date.now());
-      const postObj = { id, title, excerpt, date, tag, pinned, draft, content, glossary, source };
+      const postObj = { id, title, excerpt, date, tag, pinned, draft, content, footnotes, glossary, source };
 
       if (idx >= 0) {
         data.posts[idx] = { ...data.posts[idx], ...postObj };
@@ -371,6 +398,7 @@
       document.getElementById('p-pinned').checked = false;
       document.getElementById('p-draft').checked = false;
       document.getElementById('p-content').value = '';
+      document.getElementById('p-footnotes').value = '';
       document.getElementById('p-glossary').value = '';
       document.getElementById('p-source').value = '';
       updateLiveStats();
@@ -380,6 +408,7 @@
       const el = document.getElementById('posts-admin-list');
       el.innerHTML = data.posts.map((p, i) => {
         const s = countStats(p.content);
+        const hasFn = !!(p.footnotes || '').trim();
         const hasGlossary = !!(p.glossary || '').trim();
         return `
         <div class="row">
@@ -389,7 +418,7 @@
             ${p.tag ? `<span class="meta-pill">${p.tag}</span>` : ''}
             <span class="meta-pill">${s.chars.toLocaleString('tr-TR')} karakter</span>
             <span class="meta-pill">${s.minutes} dk</span>
-            <br><small style="color:var(--muted)">${p.date || ''} ${p.pinned ? '· 📌 Sabitli' : ''} ${hasGlossary ? '· Kavramlı' : ''} ${p.source ? '· Kaynaklı' : ''}</small>
+            <br><small style="color:var(--muted)">${p.date || ''} ${p.pinned ? '· 📌 Sabitli' : ''} ${hasFn ? '· Dipnotlu' : ''} ${hasGlossary ? '· Kavramlı' : ''} ${p.source ? '· Kaynaklı' : ''}</small>
           </div>
           <div>
             <button class="sec" style="margin:0; padding:6px 10px;" onclick="editPost(${i})">Düzenle</button>
@@ -412,6 +441,7 @@
       document.getElementById('p-pinned').checked = !!p.pinned;
       document.getElementById('p-draft').checked = !!p.draft;
       document.getElementById('p-content').value = p.content || '';
+      document.getElementById('p-footnotes').value = p.footnotes || '';
       document.getElementById('p-glossary').value = p.glossary || '';
       document.getElementById('p-source').value = p.source || p.sources || '';
       updateLiveStats();
